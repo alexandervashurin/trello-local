@@ -7,14 +7,14 @@
 
 ## 📊 Анализ проекта
 
-**Trello Local** — это локальный менеджер задач с архитектурой MVC на Rust (Axum + SQLite) + Vanilla JS frontend.
+**Trello Local** — это локальный менеджер задач с архитектурой MVC на Rust (Axum + SQLite) + Yew (WASM) frontend.
 
 ### Текущий статус
 
 | Компонент | Статус | Примечание |
 |-----------|--------|------------|
 | Backend (Rust) | ✅ Готово | Axum, SQLx, JWT, bcrypt |
-| Frontend (JS) | ✅ Готово | Vanilla JS, Bootstrap-стили |
+| Frontend (Rust/Yew) | ✅ В процессе | Yew, Bootstrap-стили |
 | База данных | ✅ Готово | SQLite с миграциями |
 | Docker | ✅ Готово | docker-compose, healthcheck |
 | Безопасность | ✅ 9.5/10 | Пройден аудит 27.02.2026 |
@@ -93,8 +93,18 @@ backend/src/
 └── rust.yml             # Приоритет 1.3 ✅
 
 frontend/
-├── app.js               # Тёмная тема (2.5)
-└── style.css            # Тёмная тема (2.5)
+├── src/
+│   ├── components/
+│   │   ├── app.rs
+│   │   ├── login.rs
+│   │   └── boards.rs
+│   ├── services/
+│   │   ├── api.rs
+│   │   └── auth.rs
+├── static/css/
+│   └── ... (copy all CSS files)
+├── index.html
+└── dist/  (WASM + JS bundle)
 ```
 
 ---
@@ -137,7 +147,7 @@ cargo audit
 ### 3. Frontend
 
 ```bash
-# Frontend обслуживается статически из папки frontend/
+# Frontend обслуживается статически из папки frontend/dist/
 # Откройте в браузере: http://localhost:8080
 ```
 
@@ -148,7 +158,7 @@ cargo audit
 JWT_SECRET=your-secret-key-here
 DATABASE_PATH=./data/trello.db
 RUST_LOG=info
-FRONTEND_DIR=./frontend
+FRONTEND_DIR=./frontend/dist
 ```
 
 ---
