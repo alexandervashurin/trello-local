@@ -1,5 +1,8 @@
 use yew::prelude::*;
+use gloo::storage::{LocalStorage, Storage};
+use frontend::services::auth::AuthService;
 use frontend::components::login::Login;
+use frontend::components::boards::Boards;
 
 pub enum Page {
     Login,
@@ -11,22 +14,30 @@ pub struct App {
 }
 
 impl Component for App {
-    type Message = ();
-    type Properties = ();
+    type Message = (); // no state changes for now
+    type Properties = (); // not used
 
     fn create(_ctx: &Context<Self>) -> Self {
-        Self { page: Page::Login }
+        let token = AuthService::get_token();
+        let page = if token.is_some() { Page::Boards } else { Page::Login };
+        Self { page }
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
         match self.page {
-            Page::Login => html! {<Login on_logged_in={Callback::from(move |_| ctx.link().send_message(()))} />},
-            Page::Boards => html! {<div>{"Boards list – пока пусто"}</div>},
+            Page::Login => html! {
+                <Login on_logged_in={Callback::from(move |_| {
+                    // after login, switch to boards
+                    ctx.link().send_message(());
+                })} />
+            },
+            Page::Boards => html! {<Boards />},
         }
     }
 
     fn update(&mut self, _ctx: &Context<Self>, _msg: Self::Message) -> bool {
-        self.page = Page::Boards;
+        let token = AuthService::get_token();
+        self.page = if token.is_some() { Page::Boards } else { Page::Login };
         true
     }
 }
